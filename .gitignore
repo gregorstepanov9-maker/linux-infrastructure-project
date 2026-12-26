@@ -1,0 +1,23 @@
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+*.tfplan
+crash.log
+crash.*.log
+
+# Secrets
+.env
+*.pem
+*.key
+id_rsa
+id_ed25519
+.vault_pass
+
+# Ansible
+*.retry
+
+# Python
+__pycache__/
