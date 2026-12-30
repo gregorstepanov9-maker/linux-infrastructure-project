@@ -1,0 +1,52 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        # Allow local communication
+        iifname "lo" accept
+
+        # Allow established connections and related traffic
+        ct state established,related accept
+
+        # Allow essential IPv4 control messages
+        ip protocol icmp icmp type {
+            destination-unreachable,
+            time-exceeded,
+            parameter-problem
+        } accept
+
+        # Allow essential IPv6 control messages
+        icmpv6 type {
+            destination-unreachable,
+            packet-too-big,
+            time-exceeded,
+            parameter-problem
+        } accept
+
+        # Allow IPv6 neighbour discovery
+        ip6 hoplimit 255 icmpv6 type {
+            nd-neighbor-solicit,
+            nd-neighbor-advert
+        } accept
+
+        # Allow SSH only from the management network
+        ip saddr ${mgmt_cidr} tcp dport 22 ct state new accept
+
+        # Log denied packets with rate limiting
+        limit rate 5/minute burst 10 packets log prefix "NFT-BASTION-DROP: "
+
+        counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy accept;
+    }
+}

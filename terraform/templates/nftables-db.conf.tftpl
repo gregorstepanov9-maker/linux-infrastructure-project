@@ -1,0 +1,88 @@
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        iifname "lo" accept
+
+        ct state established,related accept
+
+        # IPv4 control messages
+        ip protocol icmp icmp type {
+            destination-unreachable,
+            time-exceeded,
+            parameter-problem
+        } accept
+
+        # IPv6 control messages
+        icmpv6 type {
+            destination-unreachable,
+            packet-too-big,
+            time-exceeded,
+            parameter-problem
+        } accept
+
+        # IPv6 neighbour discovery
+        ip6 hoplimit 255 icmpv6 type {
+            nd-neighbor-solicit,
+            nd-neighbor-advert
+        } accept
+
+        # SSH only from bastion
+        ip saddr ${bastion_ipv4} tcp dport 22 ct state new accept
+        ip6 saddr ${bastion_ipv6} tcp dport 22 ct state new accept
+
+        # PostgreSQL only from app
+        ip saddr ${app_ipv4} tcp dport 5432 ct state new accept
+        ip6 saddr ${app_ipv6} tcp dport 5432 ct state new accept
+
+        # Rate-limited logging
+        limit rate 5/minute burst 10 packets log prefix "NFT-DB-DROP: "
+
+        counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority 0; policy drop;
+
+        oifname "lo" accept
+
+        ct state established,related accept
+
+        # IPv6 neighbour discovery
+        ip6 hoplimit 255 icmpv6 type {
+            nd-neighbor-solicit,
+            nd-neighbor-advert
+        } accept
+
+        # Essential network errors
+        ip protocol icmp icmp type {
+            destination-unreachable,
+            time-exceeded,
+            parameter-problem
+        } accept
+
+        icmpv6 type {
+            destination-unreachable,
+            packet-too-big,
+            time-exceeded,
+            parameter-problem
+        } accept
+
+        # Forward logs to logs-01
+        ip daddr ${logs_ipv4} tcp dport 6514 ct state new accept
+        ip6 daddr ${logs_ipv6} tcp dport 6514 ct state new accept
+
+        # Log blocked outbound connections
+        limit rate 5/minute burst 10 packets log prefix "NFT-DB-OUT-DROP: "
+
+        counter drop
+    }
+}

@@ -16,7 +16,9 @@ locals {
       "${path.module}/templates/cloud-init.yaml.tftpl",
       {
         hostname       = node.hostname
+        os             = node.os
         ssh_public_key = local.ssh_public_key
+        firewall_rules = local.firewall_rules[key]
 
         packages = (
           node.os == "rocky"
