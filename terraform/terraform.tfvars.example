@@ -1,0 +1,17 @@
+# Libvirt connection
+libvirt_uri = "qemu:///system"
+
+# Replace with the management host's source address.
+mgmt_cidr = "192.0.2.10/32"
+
+# Replace with your own SSH public key path.
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+
+# Private infrastructure network
+network_name = "linux-infrastructure"
+ipv4_cidr    = "10.30.0.0/16"
+ipv6_cidr    = "fd30:30::/48"
+
+# Optional node overrides are defined in variables.tf.
+# Memory is specified in MiB.
+# Disk capacity is specified in GiB.
