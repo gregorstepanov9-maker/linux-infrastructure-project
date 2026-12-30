@@ -138,3 +138,31 @@ variable "nodes" {
     error_message = "Each node must have a unique host number."
   }
 }
+variable "storage_pool_name" {
+  description = "Name of the Libvirt storage pool."
+  type        = string
+  default     = "linux-infrastructure"
+}
+
+variable "storage_pool_path" {
+  description = "Absolute directory path for virtual machine storage."
+  type        = string
+  default     = "/var/lib/libvirt/linux-infrastructure"
+
+  validation {
+    condition     = startswith(var.storage_pool_path, "/")
+    error_message = "Storage pool path must be absolute."
+  }
+}
+
+variable "ubuntu_image_url" {
+  description = "Ubuntu Server 24.04 LTS AMD64 cloud image URL."
+  type        = string
+  default     = "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img"
+}
+
+variable "rocky_image_url" {
+  description = "Rocky Linux 9 GenericCloud x86_64 image URL."
+  type        = string
+  default     = "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
+}

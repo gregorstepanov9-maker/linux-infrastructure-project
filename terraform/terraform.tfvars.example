@@ -15,3 +15,10 @@ ipv6_cidr    = "fd30:30::/48"
 # Optional node overrides are defined in variables.tf.
 # Memory is specified in MiB.
 # Disk capacity is specified in GiB.
+# Storage configuration
+storage_pool_name = "linux-infrastructure"
+storage_pool_path = "/var/lib/libvirt/linux-infrastructure"
+
+# Operating system images
+ubuntu_image_url = "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img"
+rocky_image_url  = "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
