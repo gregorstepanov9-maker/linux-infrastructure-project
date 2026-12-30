@@ -1,0 +1,69 @@
+#cloud-config
+${yamlencode({
+  hostname          = hostname
+  preserve_hostname = false
+  manage_etc_hosts  = true
+
+  disable_root = true
+  ssh_pwauth   = false
+
+  users = [
+    {
+      name                = "admin"
+      shell               = "/bin/bash"
+      lock_passwd         = true
+      sudo                = ["ALL=(ALL) NOPASSWD:ALL"]
+      ssh_authorized_keys = [ssh_public_key]
+    }
+  ]
+
+  package_update  = false
+  package_upgrade = false
+
+  write_files = concat(
+    [
+      for pkg in packages : {
+        path        = "/var/lib/bootstrap/rpms/${pkg.filename}"
+        owner       = "root:root"
+        permissions = "0600"
+        encoding    = "b64"
+        content     = pkg.content
+      }
+    ],
+
+    length(packages) > 0 ? [
+      {
+        path        = "/var/lib/bootstrap/rpms/SHA256SUMS"
+        owner       = "root:root"
+        permissions = "0600"
+        content = join("\n", concat([
+          for pkg in packages :
+          "${pkg.sha256}  ${pkg.filename}"
+        ], [""]))
+      }
+    ] : []
+  )
+
+  runcmd = length(packages) > 0 ? [
+    [
+      "/bin/bash",
+      "-ec",
+      <<-SCRIPT
+        cd /var/lib/bootstrap/rpms
+
+        sha256sum -c SHA256SUMS
+
+        rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
+
+        rpmkeys --checksig ./*.rpm
+
+        dnf install -y \
+          --disablerepo="*" \
+          --setopt=localpkg_gpgcheck=1 \
+          ./*.rpm
+
+        test -x /usr/sbin/nft
+      SCRIPT
+    ]
+  ] : []
+})}

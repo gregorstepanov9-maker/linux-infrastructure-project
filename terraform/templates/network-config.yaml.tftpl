@@ -1,0 +1,21 @@
+${yamlencode({
+  version = 2
+
+  ethernets = {
+    lan0 = {
+      match = {
+        macaddress = mac_address
+      }
+
+      "set-name" = "lan0"
+
+      dhcp4 = false
+      dhcp6 = false
+
+      addresses = [
+        "${ipv4_address}/${ipv4_prefix}",
+        "${ipv6_address}/${ipv6_prefix}"
+      ]
+    }
+  }
+})}
